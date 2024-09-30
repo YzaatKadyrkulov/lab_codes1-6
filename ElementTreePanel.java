@@ -1,183 +1,182 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+import javax.swing.*;
+import javax.swing.event.*;
+import javax.swing.text.*;
+import javax.swing.tree.*;
+import java.awt.*;
+import java.beans.*;
+import java.util.*;
+
+/**
+ * Displays a tree showing all the elements in a text Document. Selecting
+ * a node will result in resetting the selection of the JTextComponent.
+ * This also becomes a CaretListener to know when the selection has changed
+ * in the text to update the selected item in the tree.
+ *
+ * @author Scott Violet
+ * @version 1.16 07/26/04
+ */
+public class ElementTreePanel extends JPanel implements CaretListener, DocumentListener, PropertyChangeListener, TreeSelectionListener {
+    /** Tree showing the document’s element structure. */
+    protected JTree tree;
+    /** Text component showing elements for. */
+    protected JTextComponent editor;
+    /** Model for the tree. */
+    protected ElementTreeModel treeModel;
+    /** Set to true when updating the selection. */
+    protected boolean updatingSelection;
+
+    public ElementTreePanel(JTextComponent editor) {
+        this.editor = editor;
+
+        Document document = editor.getDocument();
+
+        // Create the tree.
+        treeModel = new ElementTreeModel(document);
+        tree = new JTree(treeModel) {
+            public String convertValueToText(Object value, boolean selected,
+                                             boolean expanded, boolean leaf, int row, boolean hasFocus) {
+                // Should only happen for the root
+                if (!(value instanceof Element))
+                    return value.toString();
+
+                Element e = (Element)value;
+                AttributeSet as = e.getAttributes().copyAttributes();
+                String asString;
+
+                if (as != null) {
+                    StringBuffer retBuffer = new StringBuffer("[");
+                    Enumeration names = as.getAttributeNames();
+
+                    while (names.hasMoreElements()) {
+                        Object nextName = names.nextElement();
+
+                        if (nextName != StyleConstants.ResolveAttribute) {
+                            retBuffer.append(" ");
+                            retBuffer.append(nextName);
+                            retBuffer.append("=");
+                            retBuffer.append(as.getAttribute(nextName));
+                        }
+                    }
+                    retBuffer.append(" ]");
+                    asString = retBuffer.toString();
+                } else {
+                    asString = "[ ]";
+                }
+
+                if (e.isLeaf()) {
+                    return e.getName() + " [" + e.getStartOffset() +
+                            "," + e.getEndOffset() + "] Attributes: " + asString;
+                }
+                return e.getName() + " [" + e.getStartOffset() +
+                        "," + e.getEndOffset() + "] Attributes: " + asString;
+            }
+        };
+
+        tree.addTreeSelectionListener(this);
+        tree.setDragEnabled(true);
+        // Don’t show the root, it is fake.
+        tree.setRootVisible(false);
+
+        /**
+         * Since the display value of every node after the insertion point
+         * changes whenever the text changes and we don’t generate a change
+         * event for all the nodes, the display value can become off.
+         * This is a temporary workaround, increase the needed size by 15,
+         * hoping that will be enough.
+         */
+        tree.setCellRenderer(new DefaultTreeCellRenderer() {
+            public Dimension getPreferredSize() {
+                Dimension retValue = super.getPreferredSize();
+                if (retValue != null)
+                    retValue.width += 15;
+                return retValue;
+            }
+        });
+
+        // Become a listener on the document to update the tree.
+        document.addDocumentListener(this);
+
+        // Become a PropertyChangeListener to know when the Document has changed.
+        editor.addPropertyChangeListener(this);
+
+        // Become a CaretListener
+        editor.addCaretListener(this);
+
+        // Configure the panel and frame containing it.
+        setLayout(new BorderLayout());
+        add(new JScrollPane(tree), BorderLayout.CENTER);
+
+        // Add a label above the tree to describe what is being shown
+        JLabel label = new JLabel("Elements that make up the current document", SwingConstants.CENTER);
+
+        label.setFont(new Font("Dialog", Font.BOLD, 14));
+        add(label, BorderLayout.NORTH);
+
+        setPreferredSize(new Dimension(400, 400));
+    }
+
+    /**
+     * Resets the JTextComponent to <code>editor</code>. This will update the tree accordingly.
+     */
+    public void setEditor(JTextComponent editor) {
+        if (this.editor == editor) {
+            return;
+        }
+
+        if (this.editor != null) {
+            Document oldDoc = this.editor.getDocument();
+
+            oldDoc.removeDocumentListener(this);
+            this.editor.removePropertyChangeListener(this);
+            this.editor.removeCaretListener(this);
+        }
+
+        this.editor = editor;
+        if (editor == null) {
+            treeModel = null;
+            tree.setModel(null);
+        } else {
+            Document newDoc = editor.getDocument();
+
+            //from this line till 145 there is no code from screens
+
+
+
+            tree.setModel(treeModel);
+        }
+    }
+
+// PropertyChangeListener
+
+    /**
+     * Invoked when a property changes. We are only interested in when the
+     * Document changes to reset the DocumentListener.
+     */
+    public void propertyChange(PropertyChangeEvent e) {
+        if (e.getSource() == getEditor() &&
+                e.getPropertyName().equals("document")) {
+            JTextComponent editor = getEditor();
+            Document oldDoc = (Document) e.getOldValue();
+            Document newDoc = (Document) e.getNewValue();
+
+            // Reset the DocumentListener
+            oldDoc.removeDocumentListener(this);
+            newDoc.addDocumentListener(this);
+
+            // Recreate the TreeModel.
+            treeModel = new ElementTreeModel(newDoc);
+            tree.setModel(treeModel);
+        }
+    }
+
+// DocumentListener
+
+    /**
+     * Gives notification that there was an insert into the document. The
+     * given range bounds the freshly inserted region.
+     *
+     * @param e the document event
+     */
 
 
 
