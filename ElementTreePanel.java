@@ -7,354 +7,291 @@ import java.beans.*;
 import java.util.*;
 
 /**
- * Displays a tree showing all the elements in a text Document. Selecting
- * a node will result in resetting the selection of the JTextComponent.
- * This also becomes a CaretListener to know when the selection has changed
- * in the text to update the selected item in the tree.
- *
- * @author Scott Violet
- * @version 1.16 07/26/04
- */
+* Displays a tree showing all the elements in a text Document. Selecting
+* a node will result in resetting the selection of the JTextComponent.
+* This also becomes a CaretListener to know when the selection has changed
+* in the text to update the selected item in the tree.
+*
+* @author Scott Violet
+* @version 1.16 07/26/04
+*/
 public class ElementTreePanel extends JPanel implements CaretListener, DocumentListener, PropertyChangeListener, TreeSelectionListener {
-    /** Tree showing the document’s element structure. */
-    protected JTree tree;
-    /** Text component showing elements for. */
-    protected JTextComponent editor;
-    /** Model for the tree. */
-    protected ElementTreeModel treeModel;
-    /** Set to true when updating the selection. */
-    protected boolean updatingSelection;
+  /** Tree showing the document’s element structure. */
+  protected JTree tree;
+  /** Text component showing elements for. */
+  protected JTextComponent editor;
+  /** Model for the tree. */
+  protected ElementTreeModel treeModel;
+  /** Set to true when updating the selection. */
+  protected boolean updatingSelection;
 
-    public ElementTreePanel(JTextComponent editor) {
-        this.editor = editor;
+  public ElementTreePanel(JTextComponent editor) {
+    this.editor = editor;
 
-        Document document = editor.getDocument();
+    Document document = editor.getDocument();
 
-        // Create the tree.
-        treeModel = new ElementTreeModel(document);
-        tree = new JTree(treeModel) {
-            public String convertValueToText(Object value, boolean selected,
-                                             boolean expanded, boolean leaf, int row, boolean hasFocus) {
-                // Should only happen for the root
-                if (!(value instanceof Element))
-                    return value.toString();
+    // Create the tree.
+    treeModel = new ElementTreeModel(document);
+    tree = new JTree(treeModel) {
+      public String convertValueToText(Object value, boolean selected,
+      boolean expanded, boolean leaf, int row, boolean hasFocus) {
+        // Should only happen for the root
+        if (!(value instanceof Element))
+        return value.toString();
 
-                Element e = (Element)value;
-                AttributeSet as = e.getAttributes().copyAttributes();
-                String asString;
+        Element e = (Element)value;
+        AttributeSet as = e.getAttributes().copyAttributes();
+        String asString;
 
-                if (as != null) {
-                    StringBuffer retBuffer = new StringBuffer("[");
-                    Enumeration names = as.getAttributeNames();
+        if (as != null) {
+          StringBuffer retBuffer = new StringBuffer("[");
+          Enumeration names = as.getAttributeNames();
 
-                    while (names.hasMoreElements()) {
-                        Object nextName = names.nextElement();
+          while (names.hasMoreElements()) {
+            Object nextName = names.nextElement();
 
-                        if (nextName != StyleConstants.ResolveAttribute) {
-                            retBuffer.append(" ");
-                            retBuffer.append(nextName);
-                            retBuffer.append("=");
-                            retBuffer.append(as.getAttribute(nextName));
-                        }
-                    }
-                    retBuffer.append(" ]");
-                    asString = retBuffer.toString();
-                } else {
-                    asString = "[ ]";
-                }
-
-                if (e.isLeaf()) {
-                    return e.getName() + " [" + e.getStartOffset() +
-                            "," + e.getEndOffset() + "] Attributes: " + asString;
-                }
-                return e.getName() + " [" + e.getStartOffset() +
-                        "," + e.getEndOffset() + "] Attributes: " + asString;
+            if (nextName != StyleConstants.ResolveAttribute) {
+              retBuffer.append(" ");
+              retBuffer.append(nextName);
+              retBuffer.append("=");
+              retBuffer.append(as.getAttribute(nextName));
             }
-        };
-
-        tree.addTreeSelectionListener(this);
-        tree.setDragEnabled(true);
-        // Don’t show the root, it is fake.
-        tree.setRootVisible(false);
-
-        /**
-         * Since the display value of every node after the insertion point
-         * changes whenever the text changes and we don’t generate a change
-         * event for all the nodes, the display value can become off.
-         * This is a temporary workaround, increase the needed size by 15,
-         * hoping that will be enough.
-         */
-        tree.setCellRenderer(new DefaultTreeCellRenderer() {
-            public Dimension getPreferredSize() {
-                Dimension retValue = super.getPreferredSize();
-                if (retValue != null)
-                    retValue.width += 15;
-                return retValue;
-            }
-        });
-
-        // Become a listener on the document to update the tree.
-        document.addDocumentListener(this);
-
-        // Become a PropertyChangeListener to know when the Document has changed.
-        editor.addPropertyChangeListener(this);
-
-        // Become a CaretListener
-        editor.addCaretListener(this);
-
-        // Configure the panel and frame containing it.
-        setLayout(new BorderLayout());
-        add(new JScrollPane(tree), BorderLayout.CENTER);
-
-        // Add a label above the tree to describe what is being shown
-        JLabel label = new JLabel("Elements that make up the current document", SwingConstants.CENTER);
-
-        label.setFont(new Font("Dialog", Font.BOLD, 14));
-        add(label, BorderLayout.NORTH);
-
-        setPreferredSize(new Dimension(400, 400));
-    }
-
-    /**
-     * Resets the JTextComponent to <code>editor</code>. This will update the tree accordingly.
-     */
-    public void setEditor(JTextComponent editor) {
-        if (this.editor == editor) {
-            return;
-        }
-
-        if (this.editor != null) {
-            Document oldDoc = this.editor.getDocument();
-
-            oldDoc.removeDocumentListener(this);
-            this.editor.removePropertyChangeListener(this);
-            this.editor.removeCaretListener(this);
-        }
-
-        this.editor = editor;
-        if (editor == null) {
-            treeModel = null;
-            tree.setModel(null);
+          }
+          retBuffer.append(" ]");
+          asString = retBuffer.toString();
         } else {
-            Document newDoc = editor.getDocument();
-
-            //from this line till 145 there is no code from screens
-
-
-
-            tree.setModel(treeModel);
+          asString = "[ ]";
         }
-    }
 
-// PropertyChangeListener
+        if (e.isLeaf()) {
+          return e.getName() + " [" + e.getStartOffset() +
+          "," + e.getEndOffset() + "] Attributes: " + asString;
+        }
+        return e.getName() + " [" + e.getStartOffset() +
+        "," + e.getEndOffset() + "] Attributes: " + asString;
+      }
+    };
+
+    tree.addTreeSelectionListener(this);
+    tree.setDragEnabled(true);
+    // Don’t show the root, it is fake.
+    tree.setRootVisible(false);
 
     /**
-     * Invoked when a property changes. We are only interested in when the
-     * Document changes to reset the DocumentListener.
-     */
-    public void propertyChange(PropertyChangeEvent e) {
-        if (e.getSource() == getEditor() &&
-                e.getPropertyName().equals("document")) {
-            JTextComponent editor = getEditor();
-            Document oldDoc = (Document) e.getOldValue();
-            Document newDoc = (Document) e.getNewValue();
+    * Since the display value of every node after the insertion point
+    * changes whenever the text changes and we don’t generate a change
+    * event for all the nodes, the display value can become off.
+    * This is a temporary workaround, increase the needed size by 15,
+    * hoping that will be enough.
+    */
+    tree.setCellRenderer(new DefaultTreeCellRenderer() {
+      public Dimension getPreferredSize() {
+        Dimension retValue = super.getPreferredSize();
+        if (retValue != null)
+        retValue.width += 15;
+        return retValue;
+      }
+    });
 
-            // Reset the DocumentListener
-            oldDoc.removeDocumentListener(this);
-            newDoc.addDocumentListener(this);
+    // Become a listener on the document to update the tree.
+    document.addDocumentListener(this);
 
-            // Recreate the TreeModel.
-            treeModel = new ElementTreeModel(newDoc);
-            tree.setModel(treeModel);
-        }
+    // Become a PropertyChangeListener to know when the Document has changed.
+    editor.addPropertyChangeListener(this);
+
+    // Become a CaretListener
+    editor.addCaretListener(this);
+
+    // Configure the panel and frame containing it.
+    setLayout(new BorderLayout());
+    add(new JScrollPane(tree), BorderLayout.CENTER);
+
+    // Add a label above the tree to describe what is being shown
+    JLabel label = new JLabel("Elements that make up the current document", SwingConstants.CENTER);
+
+    label.setFont(new Font("Dialog", Font.BOLD, 14));
+    add(label, BorderLayout.NORTH);
+
+    setPreferredSize(new Dimension(400, 400));
+  }
+
+  /**
+  * Resets the JTextComponent to <code>editor</code>. This will update the tree accordingly.
+  */
+  public void setEditor(JTextComponent editor) {
+    if (this.editor == editor) {
+      return;
     }
 
-// DocumentListener
-
-    /**
-     * Gives notification that there was an insert into the document. The
-     * given range bounds the freshly inserted region.
-     *
-     * @param e the document event
-     */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (this.editor != null) {
+      Document oldDoc = this.editor.getDocument();
+
+      oldDoc.removeDocumentListener(this);
+      this.editor.removePropertyChangeListener(this);
+      this.editor.removeCaretListener(this);
+    }
+
+    this.editor = editor;
+    if (editor == null) {
+      treeModel = null;
+      tree.setModel(null);
+    } else {
+      Document newDoc = editor.getDocument();
+
+      //from this line till 145 there is no code from screens
+
+
+
+      tree.setModel(treeModel);
+    }
+  }
+
+  // PropertyChangeListener
+
+  /**
+  * Invoked when a property changes. We are only interested in when the
+  * Document changes to reset the DocumentListener.
+  */
+  public void propertyChange(PropertyChangeEvent e) {
+    if (e.getSource() == getEditor() &&
+    e.getPropertyName().equals("document")) {
+      JTextComponent editor = getEditor();
+      Document oldDoc = (Document) e.getOldValue();
+      Document newDoc = (Document) e.getNewValue();
+
+      // Reset the DocumentListener
+      oldDoc.removeDocumentListener(this);
+      newDoc.addDocumentListener(this);
+
+      // Recreate the TreeModel.
+      treeModel = new ElementTreeModel(newDoc);
+      tree.setModel(treeModel);
+    }
+  }
+
+  // DocumentListener
+
+  /**
+  * Gives notification that there was an insert into the document. The
+  * given range bounds the freshly inserted region.
+  *
+  * @param e the document event
+  */
+
+  public void insertUpdate(DocumentEvent e) {
+    updateTree(e);
+  }
+
+  public void removeUpdate(DocumentEvent e) {
+    updateTree(e);
+  }
+
+  public void changedUpdate(DocumentEvent e) {
+    updateTree(e);
+  }
+
+  public void caretUpdate(CaretEvent e) {
+    if (!updatingSelection) {
+      JTextComponent editor = getEditor();
+      int selBegin = Math.min(e.getDot(), e.getMark());
+      int end = Math.max(e.getDot(), e.getMark());
+      Vector paths = new Vector();
+      TreeModel model = getTreeModel();
+      Object root = model.getRoot();
+      int rootCount = model.getChildCount(root);
+
+      for (int counter = 0; counter < rootCount; counter++) {
+        int start = selBegin;
+
+        while (start <= end) {
+          TreePath path = getPathForIndex(start, root,
+          (Element) model.getChild(root, counter));
+          Element charElement = (Element) path.getLastPathComponent();
+
+          paths.addElement(path);
+          if (start >= charElement.getEndOffset()) {
+            start++;
+          } else {
+            start = charElement.getEndOffset();
+          }
+        }
+      }
+
+      int numPaths = paths.size();
+
+      if (numPaths > 0) {
+        TreePath[] pathArray = new TreePath[numPaths];
+
+        paths.copyInto(pathArray);
+        updatingSelection = true;
+        try {
+          getTree().setSelectionPaths(pathArray);
+          getTree().scrollPathToVisible(pathArray[0]);
+        } finally {
+          updatingSelection = false;
+        }
+      }
+    }
+  }
+
+  public void valueChanged(TreeSelectionEvent e) {
+    JTree tree = getTree();
+
+    if (!updatingSelection && tree.getSelectionCount() == 1) {
+      TreePath selPath = tree.getSelectionPath();
+      Object lastPathComponent = selPath.getLastPathComponent();
+
+      if (!(lastPathComponent instanceof DefaultMutableTreeNode)) {
+        Element selElement = (Element) lastPathComponent;
+
+        updatingSelection = true;
+        try {
+          getEditor().select(selElement.getStartOffset(),
+          selElement.getEndOffset());
+        } finally {
+          updatingSelection = false;
+        }
+      }
+    }
+  }
+
+  protected JTree getTree() {
+    return tree;
+  }
+
+  protected JTextComponent getEditor() {
+    return editor;
+  }
+
+  public DefaultTreeModel getTreeModel() {
+    return treeModel;
+  }
+
+  protected void updateTree(DocumentEvent event) {
+    updatingSelection = true;
+    try {
+      TreeModel model = getTreeModel();
+      Object root = model.getRoot();
+
+      for (int counter = model.getChildCount(root) - 1; counter >= 0;
+      counter--) {
+        updateTree(event, (Element) model.getChild(root, counter));
+      }
+    } finally {
+      updatingSelection = false;
+    }
+  }
+
+  protected void updateTree(DocumentEvent event, Element element) {
+    DocumentEvent.ElementChange ec = event.getChange(element);
+
+    if (ec != null) {
+      Element[] removed = ec.getChildrenRemoved();
+      Element[] added = ec.getChildrenAdded();
+      int startIndex = ec.getIndex();
+
+      if (removed != null && removed.length > 0) {
+        int[] indices = new int[removed.length];
 
         for (int counter = 0; counter < added.length; counter++) {
           indices[counter] = startIndex + counter;
@@ -364,15 +301,15 @@ public class ElementTreePanel extends JPanel implements CaretListener, DocumentL
     }
     if (!element.isLeaf()) {
       int startIndex = element.getElementIndex
-                                  (event.getOffset());
+      (event.getOffset());
       int elementCount = element.getElementCount();
       int endIndex = Math.min(elementCount - 1,
-                          element.getElementIndex
-                          (event.getOffset() + event.getLength()));
+      element.getElementIndex
+      (event.getOffset() + event.getLength()));
 
       if (startIndex > 0 && startIndex < elementCount &&
-          element.getElement(startIndex).getStartOffset() ==
-          event.getOffset()) {
+      element.getElement(startIndex).getStartOffset() ==
+      event.getOffset()) {
         // Force checking the previous element.
         startIndex--;
       }
@@ -389,13 +326,13 @@ public class ElementTreePanel extends JPanel implements CaretListener, DocumentL
   }
 
   /**
-    * Returns a TreePath to the element at <code>position</code>.
-    */
+  * Returns a TreePath to the element at <code>position</code>.
+  */
   protected TreePath getPathFodIndex(int position, Object root,
-                                    Element rootElement) {
+  Element rootElement) {
     TreePath path = new TreePath(root);
     Element child = rootElement.getElement
-                                (rootElement.getElementIndex(position));
+    (rootElement.getElementIndex(position));
 
     path = path.pathByAddingChild(rootElement);
     path = path.pathByAddingChild(child);
@@ -408,19 +345,19 @@ public class ElementTreePanel extends JPanel implements CaretListener, DocumentL
 
 
   /**
-    * ElementTreeModel is an implementation of TreeModel to handle displaying
-    * the Elements from a Document. AbstractDocument.AbstractElement is
-    * the default implementation used by the swing text package to implement
-    * Element, and it implements TreeNode. This makes it trivial to create
-    * a DefaultTreeModel rooted at a particular Element from the Document.
-    * Unfortunately each Document can have more than one root Element.
-    * Implying that to display all the root elements as a child of another
-    * root a fake node has be created. This class creates a fake node as
-    * the root with the children being the root elements of the Document
-    * (getRootElements)
-    * <p>This subclasses DefaultTreeModel. The majority of the TreeeModel
-    * methods have been subclassed, primarily to special case the root.
-    */
+  * ElementTreeModel is an implementation of TreeModel to handle displaying
+  * the Elements from a Document. AbstractDocument.AbstractElement is
+  * the default implementation used by the swing text package to implement
+  * Element, and it implements TreeNode. This makes it trivial to create
+  * a DefaultTreeModel rooted at a particular Element from the Document.
+  * Unfortunately each Document can have more than one root Element.
+  * Implying that to display all the root elements as a child of another
+  * root a fake node has be created. This class creates a fake node as
+  * the root with the children being the root elements of the Document
+  * (getRootElements)
+  * <p>This subclasses DefaultTreeModel. The majority of the TreeeModel
+  * methods have been subclassed, primarily to special case the root.
+  */
   public static class ElementTreeModel extends DefaultTreeModel {
     protected Element[] rootElements;
 
@@ -430,64 +367,64 @@ public class ElementTreePanel extends JPanel implements CaretListener, DocumentL
     }
 
     /**
-      * Returns the child of <I>parent</I> at index <I>index</I> in
-      * the parent's child array. <I>parent</I> must be a node
-      * previously obtained from this data source. This should
-      * not return null if <i>index</i> is a vaid index for
-      * <i>parent</i> (that is <i>index</i> >= 0 && <i>index</i>
-      * < getchildCount(<i>parent</i>)).
-      *
-      * @param parent a node in the tree, obtained from this data source
-      * @return the child of <I>parent</I> at index <I>index</I>
-      */
+    * Returns the child of <I>parent</I> at index <I>index</I> in
+    * the parent's child array. <I>parent</I> must be a node
+    * previously obtained from this data source. This should
+    * not return null if <i>index</i> is a vaid index for
+    * <i>parent</i> (that is <i>index</i> >= 0 && <i>index</i>
+    * < getchildCount(<i>parent</i>)).
+    *
+    * @param parent a node in the tree, obtained from this data source
+    * @return the child of <I>parent</I> at index <I>index</I>
+    */
     public Object getChild(Object parent, int index) {
       if (parent == root)
-          return rootElements[index];
+      return rootElements[index];
       return super.getChild(parent, index);
     }
 
 
     /**
-      * Returns the number of children of <I>parent</I>. Returns 0
-      * if the node is a leaf or if it has no children.
-      * <I>parent</I> must be a node previosly obtained from this
-      * data source.
-      *
-      * @param parent a node in the tree, obtained from this data source
-      * @return the number of children of the node <I>parent</I>
-      */
+    * Returns the number of children of <I>parent</I>. Returns 0
+    * if the node is a leaf or if it has no children.
+    * <I>parent</I> must be a node previosly obtained from this
+    * data source.
+    *
+    * @param parent a node in the tree, obtained from this data source
+    * @return the number of children of the node <I>parent</I>
+    */
     public int getChildCount(Object parent) {
       if (parent == root)
-          return rootElements.length;
+      return rootElements.length;
       return super.getChildCount(parent);
     }
 
 
     /**
-      * Returns true if <I>node</I> is a leaf. It is possible for
-      * this method to return false even in <I>node</I> has no
-      * children. A directory in a filesystem, for example, may
-      * contain no files; the node representing the directory is
-      * not a leaf, but it also has no children.
-      *
-      * @param node a node in the tree, obtained from this data source
-      * @return true if <I>node</I> is a leaf
-      */
+    * Returns true if <I>node</I> is a leaf. It is possible for
+    * this method to return false even in <I>node</I> has no
+    * children. A directory in a filesystem, for example, may
+    * contain no files; the node representing the directory is
+    * not a leaf, but it also has no children.
+    *
+    * @param node a node in the tree, obtained from this data source
+    * @return true if <I>node</I> is a leaf
+    */
     public boolean isLeaf(Object node) {
       if (node == root)
-          return false;
+      return false;
       return super.isLeaf(node);
     }
 
     /**
-      * Returns the index of child in parent
-      */
+    * Returns the index of child in parent
+    */
     public int getIndexOfChild(Object parent, Object child) {
       if (parent == root) {
         for (int counter = rootElements.length - 1; counter >= 0;
-            counter--) {
+        counter--) {
           if (rootElements[counter] == child)
-              return counter;
+          return counter;
         }
         return -1;
       }
@@ -495,9 +432,9 @@ public class ElementTreePanel extends JPanel implements CaretListener, DocumentL
     }
 
     /**
-      * Invoke this method after you've changed how node is to be
-      * represented in the tree.
-      */
+    * Invoke this method after you've changed how node is to be
+    * represented in the tree.
+    */
     public void nodeChanged(TreeNode node) {
       if (listenerList != null && node != null) {
         TreeNode parent = node.getParent();
@@ -519,28 +456,28 @@ public class ElementTreePanel extends JPanel implements CaretListener, DocumentL
     }
 
     /**
-      * Returns the path to a particular node. This is recursive.
-      */
+    * Returns the path to a particular node. This is recursive.
+    */
     protected TreeNode[] getPathToRoot(TreeNode aNode, int depth) {
       TreeNode[] retNodes;
 
       /* Check for null, in case someone passed in a null node, or
-        they passed in an element that isn't rooted at root. */
+      they passed in an element that isn't rooted at root. */
       if (aNode == null) {
         if (depth == 0)
-            return null;
+        return null;
         else
-            retNodes = new TreeNode[depth];
+        retNodes = new TreeNode[depth];
       }
       else {
         depth++;
         if (aNode == root)
-            retNodes = new TreeNode[depth];
+        retNodes = new TreeNode[depth];
         else {
           TreeNode parent = aNode.getParent();
 
           if (parent == null)
-              parent = root;
+          parent = root;
           retNodes = getPathToRoot(parent, depth);
         }
         retNodes[retNodes.length - depth] = aNode;
