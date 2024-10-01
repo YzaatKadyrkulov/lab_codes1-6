@@ -1,21 +1,206 @@
- import java.awt.*;
- import java.awt.event.*;
- import java.beans.*;
- import java.io.*;
- import java.net.URL;
- import java.util.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.beans.*;
+import java.io.*;
+import java.net.URL;
+import java.util.*;
+import javax.swing.text.*;
+import javax.swing.undo.*;
+import javax.swing.event.*;
+import javax.swing.*;
 
- import javax.swing.text.*;
- import javax.swing.undo.*;
- import javax.swing.event.*;
- import javax.swing.*;
 
- class Notepad extends JPanel {
+class Notepad extends JPanel {
+    private static ResourceBundle resources;
+    private final static String EXIT_AFTER_PAINT = new String("-exit");
+    private static boolean exitAfterFirstPaint;
 
-     public static void main(String[] args) {
+    static {
+        try {
+            resources = ResourceBundle.getBundle("resources.Notepad",
+            Locale.getDefault());
+        } catch (MissingResourceException mre) {
+            System.err.println("resources/Notepad.properties not found");
+            System.exit(1);
+        }
+    }
 
-     }
+    public void paintChildren(Graphics g) {
+        super.paintChildren(g);
+        if (exitAfterFirstPaint) {
+            System.exit(0);
+        }
+    }
 
+    Notepad() {
+        super(true);
+        try {
+                UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+            } catch (Exception exc) {
+                System.err.println("Error loading L&F: " + exc);
+            }
+
+            setBorder(BorderFactory.createEtchedBorder());
+            setLayout(new BorderLayout());
+
+            editor = createEditor();
+            editor.getDocument().addUndoableEditListener(undoHandler);
+
+            commands = new Hashtable();
+            Action[] actions = getActions();
+            for (int i = 0; i < actions.length; i++) {
+                Action a = actions[i];
+                commands.put(a.getValue(Action.NAME), a);
+            }
+            JScrollPane scroller = new JScrollPane();
+            JViewport port = scroller.getViewport();
+            port.add(editor);
+            try {
+                String vpFlag = resources.getString("ViewportBackingStore");
+                Boolean bs = Boolean.valueOf(vpFlag);
+                port.setBackingStoreEnabled(bs.booleanValue());
+            } catch (MissingResourceException mre) {
+                // just use the viewport default
+            }
+
+            menuItems = new Hashtable();
+            JPanel panel = new JPanel();
+            panel.setLayout(new BorderLayout());
+            panel.add("North", createToolbar());
+            panel.add("Center", scroller);
+
+            panel.add("Center", panel);
+            panel.add("South", createStatusbar());
+        }
+
+            public static void main(String[] args) {
+                try {
+                    String vers = System.getProperty("java.version");
+                    if (vers.compareTo("1.1.2") < 0) {
+                        System.out.println("!!! WARNING: Swing must be run with a " +
+                        "1.1.2 or higher version VM!!!");
+                    }
+                    if (args.length > 0 && args[0].equals(EXIT_AFTER_PAINT)) {
+                        exitAfterFirstPaint = true;
+                    }
+                    JFrame frame = new JFrame();
+                    frame.setTitle(resources.getString("Title"));
+                    frame.setBackground(Color.lightGray);
+                    frame.getContentPane().setLayout(new BorderLayout());
+                    Notepad notepad = new Notepad();
+                    frame.getContentPane().add("Center", notepad);
+                    frame.setJMenuBar(notepad.createMenubar());
+                    frame.addWindowListener(new AppCloser());
+                    frame.pack();
+                    frame.setSize(500, 600);
+                    frame.show();
+                    } catch (Throwable t) {
+                        System.out.println("uncaught exception: " + t);
+                        t.printStackTrace();
+                    }
+                  }
+
+
+          public Action[] getActions() {
+            return TextAction.augmentList(editor.getActions(), defaultActions);
+          }
+
+          protected JTextComponent createEditor() {
+            JTextComponent c = new JTextArea();
+            c.setDragEnabled(true);
+            c.setFont(new Font("monospaced", Font.PLAIN, 12));
+            return c;
+          }
+
+          protected JTextComponent getEditor() {
+            return editor;
+          }
+
+          protected static final class AppCloser extends WindowAdapter {
+            public void windowClosing(WindowEvent e) {
+              System.exit(0);
+            }
+          }
+
+          protected Frame getFrame() {
+            for (Container p = getParent(); p != null; p = p.getParent()) {
+              if (p instanceof Frame) {
+                return (Frame) p;
+              }
+            }
+            return null;
+          }
+
+          protected JMenuItem createMenuItem(String cmd) {
+            JMenuItem mi = new JMenuItem(getResourceString(cmd + labelSuffix));
+            URL url = getResource(cmd + imageSuffix);
+            if (url != null) {
+              mi.setHorizontalTextPosition(JButton.RIGHT);
+              mi.setIcon(new ImageIcon(url));
+            }
+            String astr = getResourceString(cmd + actionSuffix);
+            if (astr == null) {
+              astr = cmd;
+            }
+            mi.setActionCommand(astr);
+            Action a = getAction(astr);
+            if (a != null) {
+              mi.addActionListener(a);
+              a.addPropertyChangeListener(createActionChangeListener(mi));
+              mi.setEnabled(a.isEnabled());
+            } else {
+              mi.setEnabled(false);
+            }
+            menuItems.put(cmd, mi);
+            return mi;
+          }
+
+          protected JMenuItem getMenuItem(String cmd) {
+              return (JMenuItem) menuItems.get(cmd);
+          }
+
+          protected Action getAction(String cmd) {
+              return (Action) commands.get(cmd);
+          }
+
+          protected String getResourceString(String nm) {
+              String str;
+              try {
+                  str = resources.getString(nm);
+              } catch (MissingResourceException mre) {
+                  str = null;
+              }
+              return str;
+          }
+
+          protected String getResource(String key) {
+              String name = getResourceString(key);
+              if (name != null) {
+                  URL url = this.getClass().getResource();
+                  return url;
+              }
+              return null;
+          }
+
+          protected Container getToolbar() {
+              return toolbar;
+          }
+
+          protected JMenuBar getMenubar() {
+              return menubar;
+          }
+
+          protected Component createStatusbar() {
+              status = new StatusBar();
+              return status;
+          }
+
+          protected void resetUndoManager() {
+              undo.discardAllEdits();
+              undoAction.update();
+              redoAction.update();
+          }
+//Тут 250 строка=)⬆
 
      class UndoHandler implements UndoableEditListener {
 
