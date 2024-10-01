@@ -1,7 +1,7 @@
 import java.awt.*;
 import java.awt.event.*;
 import java.net.URL;
-import java..util.MissingResourceException;
+import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 import javax.swing.text.*;
 import javax.swing.*;
