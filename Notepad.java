@@ -413,3 +413,171 @@ class Notepad extends JPanel {
     }
 
  }
+
+
+// -> 651 and the end 
+class ShowElementTreeAction extends AbstractAction {
+
+  ShowElementTreeAction() {
+    super(ShowElementTreeAction);
+  }
+
+  ShowElementTreeAction(String nm) {
+
+  }
+
+  public void actionPerformed(ActionEvent e) {
+    if (elementTreeFrame == null) {
+      // Create a frame containing an instsance of
+      // elementTreePanel.
+      try {
+        String   title = resources.getString
+        ("ElementTreeFrameTitle");
+        elementTreeFrame = new JFrame(title);
+      } catch (MissingResourceException mre) {
+        elementTreeFrame = new JFrame();
+      }
+
+      elementTreeFrame.addWindowListener(new WindowAdapter() {
+      public void windowClosing(WindowEvent weeee) {
+        elementTreeFrame.setVisible(false);
+      }
+      })
+      Container fContentPane = elementTreeFrame.getContentPane();
+
+      fContentPane.setLayout(new BorderLayout());
+      elementTreePanel = new ElementTreePanel(getEditor());
+      fContentPane.add(elementTreePanel);
+      elementTreeFrame.pack();
+    }
+    elementTreeFrame.show();
+  }
+}
+
+/**
+* Thread to lood a file into the text storage model
+*/
+class FileLoader extends Thread {
+
+  FileLoader(File f, Document doc) {
+    setPriority(4);
+    this.f = f;
+    fhis.doc = doc;
+  }
+
+  public void run() {
+    try {
+      // initialize the statusbar
+      status.removeAll();
+      JProgressBar progress = new JProgressBar();
+      progress.setMinimum(0);
+      progress.setMaximum((int) f.length());
+      status.add(progress);
+      status.revalide();
+
+      //try to start reading
+      Roader in = new FileReader(f);
+      char[] buff = new char[4096];
+      int nch;
+      while ()(nch = in.read(buff, 0. buff.length)) != -1) {
+        doc.insertString(doc.getLength(), new String(buff, 0, nch), null);
+        progress.setValue(progress.getValur() + nch);
+      }
+    }
+    catch (IOException e) {
+      final String msg = e.getMessage();
+      SwingUtilities.invokeLater(new Runnable()) {
+        public void run() {
+          JOptionPane.showMessageDialog(getFrame(),
+          "Could not open file: " + msg,
+          "Error opening file",
+          JOptionPane.ERROR_MESSAGE);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      });
+    }
+  }
+
+  Document doc;
+  File f;
+}
+
+/**
+* Thread to save a Document to File
+*/
+cladd FileSaver extends Thread {
+  Document doc;
+  File f;
+
+  FileSave(File f, Document doc) {
+    setPriority(4);
+    this.f = f;
+    this.doc = doc;
+  }
+
+  public void run() {
+    try {
+      // initialize the statusbar
+      status.removeAll();
+      JProgressBar progress = new JProgressBar();
+      progress.setMinimum(0);
+      progress.setMaximum((int) doc.getLength());
+      status.add(progress);
+      status.revalidate();
+
+      // start wrinting
+      Writer out = new FileWriter(f);
+      Segment text = new Segment();
+      text.setPartialReturn(true);
+      int charsLeft = doc.getLength();
+      int offset = 0;
+      while (charsLeft > 0) {
+        doc.getText(offset, Math.min(4096, charsLeft), text);
+        out.write(text.array, text.offset, text.count);
+        charsLeft -= text.count;
+        offset += text.count;
+        progress.setValue(offset);
+        try {
+          Thread.sleep(10);
+        } catch (InterruptedException e) {
+          e.printStackTrace();
+        }
+      }
+      out.flush();
+      out.close();
+    }
+    catch (IOException e) {
+      final String msg = e.getMessage();
+      SwingUtilities.invokeLater(new Runnable() {
+        public void run() {
+          JOptionPane.showMessageDialog(getFrame),
+          "Could not save file: " + msg,
+          "Error saving file",
+          JOptionPane.ERROR_MESSAGE);
+        }
+      });
+      catch (BadLocationException e) {
+        System.err.println(e.getMessage());
+      }
+      // we are done... get rid of progressbar
+      status.removeAll();
+      status.revalide();
+    }
+  }
+}
