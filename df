@@ -1,0 +1,71 @@
+[33mcommit 08cfe058159a3e1778970b2b67179ed98a4fcc01[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/notepad_java[m[33m, [m[1;31morigin/dev[m[33m, [m[1;32mmaster[m[33m, [m[1;32mdev[m[33m)[m
+Author: Adilet <adilet.05.j@gmail.com>
+Date:   Tue Oct 1 23:33:18 2024 +0600
+
+    Update Notepad.java
+
+[33mcommit 44cd4cc96cae131a6445e0615b19d4d701514585[m
+Author: amakenova <arzyshmakenova@gmail.com>
+Date:   Tue Oct 1 13:09:55 2024 +0600
+
+    Added full code of HelloWorld.java
+
+[33mcommit dcccaebd9098653c2bdd77adba338affddb66ffc[m
+Author: Салмор <salmor662@gmail.com>
+Date:   Tue Oct 1 12:20:44 2024 +0600
+
+    finished ElementTrePanel 180-360
+
+[33mcommit fb287b88112ee8c0d7bb3080bcdf346a2c377770[m
+Author: Okulkhan <chinarestro@gmail.com>
+Date:   Tue Oct 1 10:37:32 2024 +0600
+
+    added Notepad's 1-250 lines of code
+
+[33mcommit 8eeff327444be30def1ea92c4e51dc58b0386d35[m
+Author: gulkaiyr13 <toktomushewa@gmail.com>
+Date:   Mon Sep 30 23:46:13 2024 +0600
+
+    ElementTreePanel: 1-180
+
+[33mcommit 94e21007645eb03540ce482a24e2933cc1f51254[m
+Author: Aidar <hooper.ovx@gmail.com>
+Date:   Mon Sep 30 22:18:28 2024 +0600
+
+    added 450-650 lines of code
+
+[33mcommit 44c2677112c89e3921cde3ee84af905e8b540723[m
+Merge: f7556e5 3f9b566
+Author: levi <129268118+leviskon@users.noreply.github.com>
+Date:   Mon Sep 30 14:28:33 2024 +0600
+
+    Merge pull request #2 from Okulkhan/dev
+    
+    Added rows 360-552
+
+[33mcommit 3f9b56618a389d12ae7943684cbad93ab5cb133d[m
+Author: Ali <almazbekovali374@gmail.com>
+Date:   Mon Sep 30 14:27:12 2024 +0600
+
+    Added rows 360-552
+
+[33mcommit f7556e5acddd1c60ace55a40b9baa368b1888e9a[m
+Merge: 4dc7e8a 76f0711
+Author: MedetovNurmuhammed <148784622+MedetovNurmuhammed@users.noreply.github.com>
+Date:   Sun Sep 29 15:49:19 2024 +0600
+
+    Merge pull request #1 from Okulkhan/feature/wonderland
+    
+    Added file Wonderland
+
+[33mcommit 76f07113fdbb024c70c017536066ae132142a663[m
+Author: MedetovNurmuhammed <nurmuhammedmedetov03@gmail.com>
+Date:   Sun Sep 29 15:49:24 2024 +0600
+
+    Added file Wonderland
+
+[33mcommit 4dc7e8a801f27dfe0976a19b5d0a44f6b324849f[m
+Author: Nurik <nurmur280899@gmail.com>
+Date:   Sat Sep 28 23:41:21 2024 +0600
+
+    Add complete code for Stylepad.java
