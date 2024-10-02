@@ -8,7 +8,6 @@ import java.awt.Color;
 import javax.swing.*;
 import javax.swing.text.*;
 
-
 class Wonderland {
 
   Wonderland(DefaultStyledDocument doc, StyleContext styles) {
@@ -34,7 +33,6 @@ class Wonderland {
         doc.insertString(doc.getLength(), run.content, s);
       }
 
-      // set logical style
       Style ls = styles.getStyle(p.logical);
       doc.setLogicalStyle(doc.getLength() - 1, ls);
       doc.insertString(doc.getLength(), "\n", null);
@@ -44,7 +42,7 @@ class Wonderland {
   }
 
   void createStyles() {
-    // no attributes defined
+
     Style s = styles.addStyle(null, null);
     runAttr.put("none", s);
     s = styles.addStyle(null, null);
